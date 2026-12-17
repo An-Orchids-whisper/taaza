@@ -208,6 +208,13 @@ window.addEventListener("hashchange", () => {
   if (match) select(match[1]);
 });
 
+// A question can be linked to: /?q=Is+ABV%2FACA%2F2026%2F097+still+valid
+const linked = new URLSearchParams(location.search).get("q");
+if (linked) {
+  $("#ask").value = linked;
+  ask(linked);
+}
+
 load().catch((err) => {
   $("#detail").innerHTML = `<p class="pad muted">${esc(err.message)}</p>`;
 });

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taaza - a notice that knows when it is old</title>
+<meta name="description" content="Upload a circular or office order. Taaza tells you whether it is still valid, and what replaced it.">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">ता</span>
+      <div>
+        <h1>Taaza</h1>
+        <p class="tag">a notice that knows when it is old</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="sampleBtn" class="ghost" hidden>Load sample notices</button>
+      <button id="uploadBtn" class="primary">Add a notice</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="ask-card">
+    <label for="ask" class="ask-label">Ask about a notice</label>
+    <form id="askForm" class="ask-row" autocomplete="off">
+      <input id="ask" name="ask" placeholder="Is ABV/ACA/2026/097 still valid?" aria-label="Ask about a notice">
+      <button type="submit" class="primary">Check</button>
+    </form>
+    <div id="answer" class="answer" hidden></div>
+  </section>
+
+  <div class="cols">
+    <section class="list-col">
+      <div class="col-head">
+        <h2>Notices on file</h2>
+        <span id="count" class="muted"></span>
+      </div>
+      <ul id="list" class="notice-list"></ul>
+      <div id="empty" class="empty" hidden>
+        <p>Nothing on file yet.</p>
+        <p class="muted">Add a circular, or load a set of sample college notices to see how it works.</p>
+      </div>
+    </section>
+
+    <section class="detail-col">
+      <div id="detail" class="detail">
+        <p class="muted pad">Pick a notice to see whether it is still valid.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Add a notice</h2>
+      <button id="closeModal" class="ghost" aria-label="Close">Close</button>
+    </div>
+    <div id="drop" class="drop">
+      <p><strong>Drop a PDF or a photo of a notice</strong></p>
+      <p class="muted">or <label class="link" for="file">choose a file</label>. Text is read from the page; the original is kept.</p>
+      <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.webp,.txt" hidden>
+    </div>
+    <details class="paste">
+      <summary>Paste the text instead</summary>
+      <textarea id="pasteText" rows="7" placeholder="No. ABV/ACA/2026/114 ... Date: 12 December 2026 ..."></textarea>
+      <button id="pasteBtn" class="primary">Read this text</button>
+    </details>
+    <p id="modalMsg" class="muted"></p>
+  </div>
+</div>
+
+<footer class="wrap foot">
+  <p class="muted">Taaza reads the notice, works out what it supersedes, and answers from the documents themselves. Built for AWS Winter Hacks 2026.</p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

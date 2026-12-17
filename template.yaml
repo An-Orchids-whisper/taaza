@@ -1,0 +1,117 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Taaza - a notice that knows when it is old. API, storage, OCR and model access.
+
+Parameters:
+  BedrockModelId:
+    Type: String
+    Default: anthropic.claude-3-5-haiku-20241022-v1:0
+    Description: Bedrock model used to summarise a notice and catch supersession written in prose.
+  UseBedrock:
+    Type: String
+    Default: "on"
+    AllowedValues: ["on", "off"]
+    Description: Turn Bedrock off and Taaza still works, on rules alone.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 29
+    MemorySize: 1024
+
+Resources:
+  NoticesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: false
+
+  UploadsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-originals
+            Status: Enabled
+            ExpirationInDays: 30
+
+  TaazaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: src.lambda_handler.handler
+      Description: Serves the Taaza web app and API
+      Environment:
+        Variables:
+          TAAZA_TABLE: !Ref NoticesTable
+          TAAZA_BUCKET: !Ref UploadsBucket
+          TAAZA_OCR: textract
+          TAAZA_BEDROCK_MODEL: !Ref BedrockModelId
+          TAAZA_BEDROCK: !Ref UseBedrock
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref NoticesTable
+        - S3CrudPolicy:
+            BucketName: !Ref UploadsBucket
+        - Statement:
+            - Effect: Allow
+              Action:
+                - textract:DetectDocumentText
+                - textract:AnalyzeDocument
+              Resource: "*"
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: "*"
+      Events:
+        Api:
+          Type: HttpApi
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+            ApiId: !Ref TaazaApi
+        Root:
+          Type: HttpApi
+          Properties:
+            Path: /
+            Method: ANY
+            ApiId: !Ref TaazaApi
+
+  TaazaApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Description: Taaza public endpoint
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - DELETE
+        AllowHeaders:
+          - content-type
+
+Outputs:
+  TaazaUrl:
+    Description: The live Taaza app
+    Value: !Sub "https://${TaazaApi}.execute-api.${AWS::Region}.amazonaws.com"
+  TableName:
+    Value: !Ref NoticesTable
+  BucketName:
+    Value: !Ref UploadsBucket

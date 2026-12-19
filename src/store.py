@@ -88,10 +88,20 @@ class DynamoStore:
     documents a notice points at, and this class would grow a query.
     """
 
-    def __init__(self, table_name: str):
+    def __init__(self, table_name: str, endpoint_url: str | None = None):
         import boto3
 
-        self.table = boto3.resource("dynamodb").Table(table_name)
+        # endpoint_url is how the same adapter talks to DynamoDB Local, which
+        # is AWS's own local build of the service. No code changes, one URL.
+        kwargs = {}
+        if endpoint_url:
+            kwargs["endpoint_url"] = endpoint_url
+            # DynamoDB Local still wants a signature, and accepts any key.
+            if not os.environ.get("AWS_ACCESS_KEY_ID"):
+                kwargs["aws_access_key_id"] = "local"
+                kwargs["aws_secret_access_key"] = "local"
+        region = os.environ.get("TAAZA_AWS_REGION") or os.environ.get("AWS_REGION") or "us-east-1"
+        self.table = boto3.resource("dynamodb", region_name=region, **kwargs).Table(table_name)
 
     def put(self, doc: dict[str, Any]) -> dict[str, Any]:
         norm = doc["fields"].get("notice_no_norm")
@@ -144,6 +154,9 @@ class DynamoStore:
 def build_store():
     """Pick the backend from the environment. Same call site either way."""
     table = os.environ.get("TAAZA_TABLE")
+    endpoint = os.environ.get("TAAZA_DDB_ENDPOINT")
+    if endpoint:
+        return DynamoStore(table or "taaza", endpoint_url=endpoint)
     if table:
         return DynamoStore(table)
     return LocalStore(os.environ.get("TAAZA_DB", "data/taaza.db"))

@@ -31,9 +31,25 @@ Four verdicts, and the difference between them is the point: **still valid**,
 **expired**. A notice that was amended is not dead; a notice that was replaced
 is.
 
-## Run it locally
+## Run it locally, on AWS tooling
 
-No AWS account, no Docker, no network.
+Two ways, both with no AWS account and no cloud spend.
+
+**The demo way - AWS's own local stack:**
+
+```bash
+./demo-local.sh          # Corretto + DynamoDB Local + the Lambda handler
+# open http://127.0.0.1:4173
+```
+
+This starts DynamoDB Local (AWS's local build of DynamoDB) on Amazon Corretto
+(AWS's OpenJDK), creates the table, and serves the app through
+`src/lambda_handler.py` - the function API Gateway calls in the cloud - by
+turning each HTTP request into an API Gateway v2 event. The storage adapter is
+the same boto3 code the deployed function uses; the only difference is the
+endpoint URL.
+
+**The quick way - SQLite and local OCR:**
 
 ```bash
 python3 -m src.app --port 4173 --seed
@@ -52,17 +68,20 @@ packages. Bedrock is skipped automatically when no AWS region is configured.
 ## Deploy to AWS
 
 ```bash
+sam validate
 sam build
-sam deploy --guided
+sam deploy --guided     # or ./deploy.sh, which does it in one go
 ```
 
 `template.yaml` creates the DynamoDB table, the S3 bucket for originals, the
 Lambda function, and an API Gateway HTTP API that serves both the API and the
 static page. The stack prints the live URL as `TaazaUrl`.
 
-The function uses Textract for OCR, DynamoDB for the notice file, S3 for the
-uploaded originals, Bedrock to summarise a notice and to catch supersession
-written in prose, and CloudWatch for logs.
+The deployed function uses Textract for OCR, DynamoDB for the notice file, S3
+for the uploaded originals, Bedrock to summarise a notice and to catch
+supersession written in prose, and CloudWatch for logs. None of that managed
+path has been exercised against a real account yet; the local demo above is what
+actually ran.
 
 ## Tests
 

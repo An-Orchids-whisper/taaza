@@ -6,7 +6,7 @@ account** - the submission form's deployed-link field is optional.
 
 ## 1. The public repository (5 minutes)
 
-The repository already exists here as a git repo with 15 commits, all dated
+The repository already exists here as a git repo with 14 commits, all dated
 17-19 December 2026, inside the event window. It needs a public home.
 
 1. On github.com: **New repository**, name `taaza`, **Public**, and do not add a

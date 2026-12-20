@@ -1,0 +1,13 @@
+boto3 scan against DynamoDB Local  (http://127.0.0.1:8000, table taaza)
+
+Table: taaza    Items: 6
+
+  ABV/ACA/2026/097   Winter break 2026-27 - working hours of the academic
+  ABV/ACA/2026/114   Revision of winter break working hours
+  ABV/ACA/2026/121   Extension of winter break for students
+  ABV/GEN/2026/105   Suspension of institute bus service
+  ABV/GEN/2026/118   Bus service to run as usual
+  ABV/LIB/2025/032   Library timings during winter vacation 2025-26
+
+Every notice, its fields and its supersession edges live here.
+Not in a file on disk - in DynamoDB, through boto3.
